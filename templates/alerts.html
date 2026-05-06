@@ -1,0 +1,23 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Alerts</h1>
+<ul id='messages'>
+</ul>
+<script>
+    var evtSource = new EventSource("/alerts/stream");
+    evtSource.onmessage = function (e) {
+        // var newElement = document.createElement("li");
+
+        // newElement.innerHTML = "message: " + e.data;
+        // eventList.appendChild(newElement);
+        console.log(e)
+    };
+
+    evtSource.addEventListener("done", function(e) {
+        console.log(e)
+        evtSource.close();
+    });
+</script>
+{% endblock %}

@@ -1,7 +1,8 @@
 import asyncio
-from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.sse import EventSourceResponse
+from fastapi.templating import Jinja2Templates
 
 from config import settings
 
@@ -42,39 +43,14 @@ async def lifespan(app: FastAPI):
 # Intancia de la app
 app = FastAPI(lifespan=lifespan)
 
-html = """
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>Pulso | Live notifications</title>
-    </head>
-    <body>
-        <h1>Alerts</h1>
-        <ul id='messages'>
-        </ul>
-        <script>
-            var evtSource = new EventSource("/alerts/stream");
-            evtSource.onmessage = function (e) {
-                // var newElement = document.createElement("li");
-
-                // newElement.innerHTML = "message: " + e.data;
-                // eventList.appendChild(newElement);
-                console.log(e)
-            };
-
-            evtSource.addEventListener("done", function(e) {
-                console.log(e)
-                evtSource.close();
-            });
-        </script>
-    </body>
-</html>
-"""
+templates = Jinja2Templates(directory="templates")
 
 # Vista principal (raíz)
-@app.get("/")
-def get():
-    return HTMLResponse(html)
+@app.get("/", response_class=HTMLResponse)
+def get(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="alerts.html"
+    )
 
 # SSE Stream para nuevas alertas
 @app.get("/alerts/stream", response_class=EventSourceResponse)
