@@ -1,12 +1,11 @@
-
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Alerts</h1>
+<h1>Alertas</h1>
 <ul id='messages'>
 </ul>
 <script>
-    var evtSource = new EventSource("/alerts/stream");
+    var evtSource = new EventSource("/api/v1/sse");
     evtSource.onmessage = function (e) {
         // var newElement = document.createElement("li");
 
